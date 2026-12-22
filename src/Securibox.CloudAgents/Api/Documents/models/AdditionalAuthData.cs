@@ -19,5 +19,9 @@ namespace Securibox.CloudAgents.Api.Documents.Models
         /// Message sent by the agent
         /// </summary>
         public string Message { get; set; }
+        /// <summary>
+        /// Multifactor authentication validation data
+        /// </summary>
+        public MFAValidationData MFAValidationData { get; set; }
     }
 }
