@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Securibox.CloudAgents.Api.Documents.Models
 {
@@ -19,5 +20,9 @@ namespace Securibox.CloudAgents.Api.Documents.Models
         /// Message sent by the agent
         /// </summary>
         public string Message { get; set; }
+        /// <summary>
+        /// List of multifactor authentication validation data
+        /// </summary>
+        public List<MFAValidationData> MFAValidationData { get; set; } = new List<MFAValidationData>();
     }
 }
