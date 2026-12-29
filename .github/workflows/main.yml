@@ -8,7 +8,7 @@ on:
  
 jobs:
   publish:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
  
     steps:
     - name: Checkout code
@@ -20,15 +20,15 @@ jobs:
         dotnet-version: '8.x' # Specify the .NET version you need
  
     - name: Restore dependencies
-      run: dotnet restore
+      run: dotnet restore src/Securibox.CloudAgents/Securibox.CloudAgents.csproj
  
     - name: Build the project
-      run: dotnet build --configuration Release --no-restore
+      run: dotnet build src/Securibox.CloudAgents/Securibox.CloudAgents.csproj --configuration Release --no-restore
  
     - name: Pack the NuGet package
-      run: dotnet pack --configuration Release --no-build --output ./nupkg
+      run: dotnet pack src/Securibox.CloudAgents/Securibox.CloudAgents.csproj --configuration Release --no-build --output ./nupkg
  
     - name: Publish NuGet package
-      run: dotnet nuget push ./nupkg/*.nupkg --api-key ${{ secrets.NUGET_ORG_API_KEY }} --source https://api.nuget.org/v3/index.json
+      run: dotnet nuget push ./nupkg/*.nupkg --api-key ${{ secrets.NUGET_ORG_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
       env:
         NUGET_ORG_API_KEY: ${{ secrets.NUGET_ORG_API_KEY }}
