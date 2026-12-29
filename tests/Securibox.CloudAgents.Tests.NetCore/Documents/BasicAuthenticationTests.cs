@@ -4,7 +4,6 @@ using Securibox.CloudAgents.Api.Documents.Models;
 using Securibox.CloudAgents.Core.AuthConfigs;
 using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace Securibox.CloudAgents.Tests.NetCore.Documents
 {
@@ -89,7 +88,7 @@ namespace Securibox.CloudAgents.Tests.NetCore.Documents
             var account = _apiClient.AccountsClient.CreateAccount(apiAccount, false);
             var synchronization = _apiClient.AccountsClient.SynchronizeAccount(account.CustomerAccountId, true);
 
-            while(synchronization.SynchronizationState != SynchronizationState.NotAck &&
+            while (synchronization.SynchronizationState != SynchronizationState.NotAck &&
                     synchronization.SynchronizationState != SynchronizationState.PendingAcknowledgement &&
                     synchronization.SynchronizationState != SynchronizationState.ReportFailed &&
                     synchronization.SynchronizationState != SynchronizationState.Completed)
@@ -118,7 +117,7 @@ namespace Securibox.CloudAgents.Tests.NetCore.Documents
         [TestMethod]
         public void Test_0070_AcknowledgeSynchTest()
         {
-            var synchAcknowledgement = _apiClient.SynchronizationsClient.AcknowledgeSynchronizationDelivery(Constants.CustomerAccountId, new int[] {  }, new int[] { });
+            var synchAcknowledgement = _apiClient.SynchronizationsClient.AcknowledgeSynchronizationDelivery(Constants.CustomerAccountId, new int[] { }, new int[] { });
             Assert.IsTrue(synchAcknowledgement);
         }
 
@@ -126,7 +125,6 @@ namespace Securibox.CloudAgents.Tests.NetCore.Documents
         public void Test_0080_DeleteAccountTest()
         {
             _apiClient.AccountsClient.DeleteAccount(Constants.CustomerAccountId);
-
         }
 
         //[TestMethod]
@@ -134,10 +132,10 @@ namespace Securibox.CloudAgents.Tests.NetCore.Documents
         {
             #region CreateAccount
             var credentials = new List<Credential>
-                {
-                    new Credential {Position = 0, Value = Constants.AgentUsername, Alg = null },
-                    new Credential { Position = 1, Value = Constants.AgentPassword, Alg = null }
-                };
+            {
+                new Credential {Position = 0, Value = Constants.AgentUsername, Alg = null },
+                new Credential { Position = 1, Value = Constants.AgentPassword, Alg = null }
+            };
 
             var apiAccount = new Account
             {
@@ -167,7 +165,7 @@ namespace Securibox.CloudAgents.Tests.NetCore.Documents
             #endregion
 
             // Get the account with the additional authentication data
-            apiAccount = _apiClient.AccountsClient.GetAccount(Constants.CustomerAccountId);
+            apiAccount.AdditionalAuthenticationData = _apiClient.AccountsClient.GetMultifactorAuthenticationData(account.CustomerAccountId);
 
             // and confirm that it hasn't expired
             Assert.IsTrue(apiAccount.AdditionalAuthenticationData.ExpirationDate > DateTime.UtcNow);
@@ -176,7 +174,7 @@ namespace Securibox.CloudAgents.Tests.NetCore.Documents
             string sbxSecretCode = "[SecretCode]"; //Insert secret code that you receive
 
             // Save the secret code, it will also check if the mfa data hasn't expired, and it will synchronize
-            bool isSaved = _apiClient.AccountsClient.AddMultiFactorAuthenticationSecretCode(apiAccount.CustomerAccountId, sbxSecretCode);
+            bool isSaved = _apiClient.AccountsClient.AddMultiFactorAuthenticationSecretCode(account.CustomerAccountId, sbxSecretCode);
             Assert.IsTrue(isSaved);
             #endregion
 
@@ -228,6 +226,5 @@ namespace Securibox.CloudAgents.Tests.NetCore.Documents
             #endregion
 
         }
-
     }
 }
