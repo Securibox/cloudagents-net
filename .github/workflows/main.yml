@@ -8,7 +8,9 @@ on:
  
 jobs:
   publish:
-    runs-on: self-hosted
+#this pipeline is deprecated 
+#    runs-on: self-hosted
+    runs-on: ubuntu-latest
     permissions:
       id-token: write
       contents: read
@@ -17,53 +19,53 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v3
  
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v3
-      with:
-        dotnet-version: '8.x' # Specify the .NET version you need
- 
-    - name: Restore dependencies
-      run: dotnet restore src/Securibox.CloudAgents/Securibox.CloudAgents.csproj
- 
-    - name: Build the project
-      run: dotnet build src/Securibox.CloudAgents/Securibox.CloudAgents.csproj --configuration Release --no-restore
- 
-    - name: Pack the NuGet package
-      run: dotnet pack src/Securibox.CloudAgents/Securibox.CloudAgents.csproj --configuration Release --no-build --output ./nupkg
-
-    - name: Install NuGetKeyVaultSignTool
-      shell: pwsh
-      run: |
-        $ToolName = "NuGetKeyVaultSignTool"
-        $toolList = dotnet tool list -g | Select-String -SimpleMatch $ToolName
-        if (-not $toolList)
-        {
-          Write-Host "Installing $ToolName globally..."
-          dotnet tool install --global $ToolName
-        }
-        else
-        {
-          Write-Host "$ToolName already installed globally."
-        }
-        
-    - name: Running NuGetKeyVaultSign
-      shell: pwsh
-      run: |
-        NuGetKeyVaultSignTool sign "./nupkg/*.nupkg" `
-          --file-digest sha256 `
-          --timestamp-rfc3161 https://timestamp.sectigo.com `
-          --timestamp-digest sha256 `
-          --azure-key-vault-url "${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_URL }}" `
-          --azure-key-vault-tenant-id "${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_TENANT_ID }}" `
-          --azure-key-vault-client-id "$${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_CLIENT_ID }}" `
-          --azure-key-vault-client-secret "${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_CLIENT_SECRET }}" `
-          --azure-key-vault-certificate "${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_CERTIFICATE }}"
-
-    - name: NuGet login
-      uses: NuGet/login@v1
-      id: login
-      with:
-        user: ${{ secrets.NUGET_USER }}
-    
-    - name: Publish NuGet package
-      run: dotnet nuget push ./nupkg/*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
+#    - name: Setup .NET
+#      uses: actions/setup-dotnet@v3
+#      with:
+#        dotnet-version: '8.x' # Specify the .NET version you need
+# 
+#    - name: Restore dependencies
+#      run: dotnet restore src/Securibox.CloudAgents/Securibox.CloudAgents.csproj
+# 
+#    - name: Build the project
+#      run: dotnet build src/Securibox.CloudAgents/Securibox.CloudAgents.csproj --configuration Release --no-restore
+# 
+#    - name: Pack the NuGet package
+#      run: dotnet pack src/Securibox.CloudAgents/Securibox.CloudAgents.csproj --configuration Release --no-build --output ./nupkg
+#
+#    - name: Install NuGetKeyVaultSignTool
+#      shell: pwsh
+#      run: |
+#        $ToolName = "NuGetKeyVaultSignTool"
+#        $toolList = dotnet tool list -g | Select-String -SimpleMatch $ToolName
+#        if (-not $toolList)
+#        {
+#          Write-Host "Installing $ToolName globally..."
+#          dotnet tool install --global $ToolName
+#        }
+#        else
+#        {
+#          Write-Host "$ToolName already installed globally."
+#        }
+#        
+#    - name: Running NuGetKeyVaultSign
+#      shell: pwsh
+#      run: |
+#        NuGetKeyVaultSignTool sign "./nupkg/*.nupkg" `
+#          --file-digest sha256 `
+#          --timestamp-rfc3161 https://timestamp.sectigo.com `
+#          --timestamp-digest sha256 `
+#          --azure-key-vault-url "${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_URL }}" `
+#          --azure-key-vault-tenant-id "${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_TENANT_ID }}" `
+#          --azure-key-vault-client-id "$${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_CLIENT_ID }}" `
+#          --azure-key-vault-client-secret "${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_CLIENT_SECRET }}" `
+#          --azure-key-vault-certificate "${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_CERTIFICATE }}"
+#
+#    - name: NuGet login
+#      uses: NuGet/login@v1
+#      id: login
+#      with:
+#        user: ${{ secrets.NUGET_USER }}
+#    
+#    - name: Publish NuGet package
+#      run: dotnet nuget push ./nupkg/*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
