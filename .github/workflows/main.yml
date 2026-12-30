@@ -41,11 +41,11 @@ jobs:
           --file-digest sha256 `
           --timestamp-rfc3161 https://timestamp.sectigo.com `
           --timestamp-digest sha256 `
-          --azure-key-vault-url "${{ secrets.AZURE_KEY_VAULT_URL }}" `
-          --azure-key-vault-tenant-id "${{ secrets.AZURE_KEY_VAULT_TENANT_ID }}" `
-          --azure-key-vault-client-id "$${{ secrets.AZURE_KEY_VAULT_CLIENT_ID }}" `
-          --azure-key-vault-client-secret "${{ secrets.AZURE_KEY_VAULT_CLIENT_SECRET }}" `
-          --azure-key-vault-certificate "${{ secrets.AZURE_KEY_VAULT_CERTIFICATE }}"
+          --azure-key-vault-url "${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_URL }}" `
+          --azure-key-vault-tenant-id "${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_TENANT_ID }}" `
+          --azure-key-vault-client-id "$${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_CLIENT_ID }}" `
+          --azure-key-vault-client-secret "${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_CLIENT_SECRET }}" `
+          --azure-key-vault-certificate "${{ secrets.CODE_SIGNING_AZURE_KEY_VAULT_CERTIFICATE }}"
 
     - name: NuGet login
       uses: NuGet/login@v1
