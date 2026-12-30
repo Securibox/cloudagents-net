@@ -8,7 +8,7 @@ on:
  
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     permissions:
       id-token: write
       contents: read
@@ -32,8 +32,20 @@ jobs:
       run: dotnet pack src/Securibox.CloudAgents/Securibox.CloudAgents.csproj --configuration Release --no-build --output ./nupkg
 
     - name: Install NuGetKeyVaultSignTool
-      run: dotnet tool install-path . NuGetKeyVaultSignTool
-
+      shell: pwsh
+      run: |
+        $ToolName = "NuGetKeyVaultSignTool"
+        $toolList = dotnet tool list -g | Select-String -SimpleMatch $ToolName
+        if (-not $toolList)
+        {
+          Write-Host "Installing $ToolName globally..."
+          dotnet tool install --global $ToolName
+        }
+        else
+        {
+          Write-Host "$ToolName already installed globally."
+        }
+        
     - name: Running NuGetKeyVaultSign
       shell: pwsh
       run: |
